@@ -1,6 +1,6 @@
 {
   "name": "delhimetroapi-netlify",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Delhi Metro Shortest Path API - Netlify Deployment",
   "main": "run.js",
   "scripts": {
@@ -8,6 +8,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "cors": "^2.8.5",
     "express": "^4.17.1",
     "serverless-http": "^3.2.0"
   },

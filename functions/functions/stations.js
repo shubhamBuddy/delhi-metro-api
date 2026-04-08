@@ -1,6 +1,13 @@
 var express = require('express')
 var app = express()
-const functions = require('firebase-functions')
+
+// Logic helper that can be used by both Firebase and Netlify
+const getStationsLogic = (req, res) => {
+    console.log("inside station")
+    let value = req.query.value
+    let result = stationList(value)
+    res.send(result)
+};
 
 
 
@@ -141,10 +148,16 @@ function stationList(value) {
 
 importlines()
 
-exports.get = functions.https.onRequest((req, res) => {
-    console.log("inside station")
-    let value = req.query.value
-    result = stationList(value)
-    res.send(result)
-})
+// Export logic for other handlers (like Netlify)
+exports.getLogic = (req, res) => getStationsLogic(req, res);
+
+// Firebase function exporter (only if firebase-functions is available)
+try {
+    const functions = require('firebase-functions');
+    exports.get = functions.https.onRequest((req, res) => {
+        getStationsLogic(req, res);
+    });
+} catch (e) {
+    // If firebase-functions is not present, we just don't export the 'get' firebase handler
+}
 

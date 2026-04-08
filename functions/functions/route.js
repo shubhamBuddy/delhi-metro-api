@@ -1,6 +1,19 @@
 var express = require('express');
 var app = express();
-const functions = require('firebase-functions');
+
+// Logic helper that can be used by both Firebase and Netlify
+const getRouteLogic = (req, res, g) => {
+  if (req.query.to == undefined || req.query.from == undefined) {
+    res.send({ 'status': '400' })
+    console.log("Invalid params")
+  }
+  else {
+    let to = req.query.to.toLowerCase()
+    let from = req.query.from.toLowerCase()
+    let result = g.shortestRoute(from, to);
+    res.send(result)
+  }
+};
 
 //QUEUE CLASS
 class PriorityQueue {
@@ -707,19 +720,18 @@ let g = new Graph();
 importlines();
 
 
-//Firebase function exporter
-exports.get = functions.https.onRequest((req, res) => {
-  if(req.query.to == undefined || req.query.from == undefined) {
-    res.send({'status' : '400'})
-    console.log("Invalid params")
-  }
-  else {
-  let to = req.query.to.toLowerCase()
-  let from = req.query.from.toLowerCase()
-  result = g.shortestRoute(from, to);
-  res.send(result)
-  }
-})
+// Export logic for other handlers (like Netlify)
+exports.getLogic = (req, res) => getRouteLogic(req, res, g);
+
+// Firebase function exporter (only if firebase-functions is available)
+try {
+  const functions = require('firebase-functions');
+  exports.get = functions.https.onRequest((req, res) => {
+    getRouteLogic(req, res, g);
+  });
+} catch (e) {
+  // If firebase-functions is not present, we just don't export the 'get' firebase handler
+}
 
 
 
